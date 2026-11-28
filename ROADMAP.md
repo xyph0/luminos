@@ -46,6 +46,7 @@ flowchart LR
 - Fast hot reload (today `/luminos reload` reloads all resources).
 - A settings screen with sliders for pack options.
 - Pack option profiles.
+- A guide for porting Iris shaderpacks to Luminos, with an include file that maps common Iris uniform names.
 
 ## Compatibility
 
