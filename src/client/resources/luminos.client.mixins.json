@@ -1,0 +1,21 @@
+{
+	"required": true,
+	"package": "com.luminos.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"GameRendererMixin",
+		"MinecraftMixin",
+		"LevelRendererMixin",
+		"PostChainMixin",
+		"ChunkSectionLayerMixin",
+		"ChunkSectionsToRenderMixin",
+    "ModelBlockRendererMixin",
+    "IndigoBlockRendererMixin",
+		"PostPassAccessor",
+		"TextureAtlasMixin",
+		"SectionOcclusionGraphMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

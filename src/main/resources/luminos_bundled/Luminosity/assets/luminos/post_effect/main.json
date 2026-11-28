@@ -1,0 +1,1734 @@
+{
+ "targets": {
+  "swap": {},
+  "shadowfac": {},
+  "hist": {
+   "persistent": true
+  },
+  "ao": {},
+  "aob": {}
+ },
+ "passes": [
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "luminos:post/shadowfac",
+   "inputs": [
+    {
+     "sampler_name": "MainDepth",
+     "target": "minecraft:main",
+     "use_depth_buffer": true
+    },
+    {
+     "sampler_name": "Shadow",
+     "target": "luminos:shadow",
+     "use_depth_buffer": true
+    },
+    {
+     "sampler_name": "Hist",
+     "target": "hist"
+    },
+    {
+     "sampler_name": "GBufferDepth",
+     "target": "luminos:gbuffer",
+     "use_depth_buffer": true
+    },
+    {
+     "sampler_name": "GBuffer",
+     "target": "luminos:gbuffer"
+    }
+   ],
+   "uniforms": {
+    "LuminosFrame": [
+     {
+      "name": "InvProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "InvView",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "ShadowVP",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "SunDir",
+      "type": "vec4",
+      "value": [
+       0,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "ViewProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Extra",
+      "type": "vec4",
+      "value": [
+       0,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "CamPos",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "PrevViewProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "PrevCamPos",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Options",
+      "type": "vec4",
+      "value": [
+       1.12,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Casc0",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc1",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc2",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc3",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "CascR",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Held",
+      "type": "vec4",
+      "value": [
+       1,
+       0.82,
+       0.62,
+       0
+      ]
+     },
+     {
+      "name": "GridOrigin",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       2
+      ]
+     },
+     {
+      "name": "OptionsB",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "OptionsC",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "OptionsD",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "output": "shadowfac"
+  },
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "minecraft:post/blit",
+   "inputs": [
+    {
+     "sampler_name": "In",
+     "target": "shadowfac"
+    }
+   ],
+   "uniforms": {
+    "BlitConfig": [
+     {
+      "name": "ColorModulate",
+      "type": "vec4",
+      "value": [
+       1,
+       1,
+       1,
+       1
+      ]
+     }
+    ]
+   },
+   "output": "hist"
+  },
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "luminos:post/ssao",
+   "inputs": [
+    {
+     "sampler_name": "MainDepth",
+     "target": "minecraft:main",
+     "use_depth_buffer": true
+    },
+    {
+     "sampler_name": "GBufferDepth",
+     "target": "luminos:gbuffer",
+     "use_depth_buffer": true
+    },
+    {
+     "sampler_name": "GBuffer",
+     "target": "luminos:gbuffer"
+    }
+   ],
+   "output": "ao",
+   "uniforms": {
+    "LuminosFrame": [
+     {
+      "name": "InvProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "InvView",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "ShadowVP",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "SunDir",
+      "type": "vec4",
+      "value": [
+       0,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "ViewProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Extra",
+      "type": "vec4",
+      "value": [
+       0,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "CamPos",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "PrevViewProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "PrevCamPos",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Options",
+      "type": "vec4",
+      "value": [
+       1.12,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Casc0",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc1",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc2",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc3",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "CascR",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Held",
+      "type": "vec4",
+      "value": [
+       1,
+       0.82,
+       0.62,
+       0
+      ]
+     },
+     {
+      "name": "GridOrigin",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       2
+      ]
+     },
+     {
+      "name": "OptionsB",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "OptionsC",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "OptionsD",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "luminos:post/ssao_blur",
+   "inputs": [
+    {
+     "sampler_name": "MainDepth",
+     "target": "minecraft:main",
+     "use_depth_buffer": true
+    },
+    {
+     "sampler_name": "Ao",
+     "target": "ao"
+    }
+   ],
+   "output": "aob",
+   "uniforms": {
+    "LuminosFrame": [
+     {
+      "name": "InvProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "InvView",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "ShadowVP",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "SunDir",
+      "type": "vec4",
+      "value": [
+       0,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "ViewProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Extra",
+      "type": "vec4",
+      "value": [
+       0,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "CamPos",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "PrevViewProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "PrevCamPos",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Options",
+      "type": "vec4",
+      "value": [
+       1.12,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Casc0",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc1",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc2",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc3",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "CascR",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Held",
+      "type": "vec4",
+      "value": [
+       1,
+       0.82,
+       0.62,
+       0
+      ]
+     },
+     {
+      "name": "GridOrigin",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       2
+      ]
+     },
+     {
+      "name": "OptionsB",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "OptionsC",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "OptionsD",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "luminos:post/effect",
+   "inputs": [
+    {
+     "sampler_name": "In",
+     "target": "minecraft:main"
+    },
+    {
+     "sampler_name": "MainDepth",
+     "target": "minecraft:main",
+     "use_depth_buffer": true
+    },
+    {
+     "sampler_name": "Shadow",
+     "target": "luminos:shadow",
+     "use_depth_buffer": true
+    },
+    {
+     "sampler_name": "ShadowColor",
+     "target": "luminos:shadow_color"
+    },
+    {
+     "sampler_name": "GBufferDepth",
+     "target": "luminos:gbuffer",
+     "use_depth_buffer": true
+    },
+    {
+     "sampler_name": "GBuffer",
+     "target": "luminos:gbuffer"
+    },
+    {
+     "sampler_name": "GBufferPbr",
+     "target": "luminos:gbuffer_pbr"
+    },
+    {
+     "sampler_name": "ShadowFac",
+     "target": "shadowfac"
+    },
+    {
+     "sampler_name": "GBufferLight",
+     "target": "luminos:gbuffer_light"
+    },
+    {
+     "sampler_name": "LightGrid",
+     "target": "luminos:lightgrid"
+    },
+    {
+     "sampler_name": "GBufferAlbedo",
+     "target": "luminos:gbuffer_albedo"
+    },
+    {
+     "sampler_name": "Ao",
+     "target": "aob"
+    }
+   ],
+   "uniforms": {
+    "LuminosFrame": [
+     {
+      "name": "InvProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "InvView",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "ShadowVP",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "SunDir",
+      "type": "vec4",
+      "value": [
+       0,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "ViewProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Extra",
+      "type": "vec4",
+      "value": [
+       0,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "CamPos",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "PrevViewProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "PrevCamPos",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Options",
+      "type": "vec4",
+      "value": [
+       1.12,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Casc0",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc1",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc2",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc3",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "CascR",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Held",
+      "type": "vec4",
+      "value": [
+       1,
+       0.82,
+       0.62,
+       0
+      ]
+     },
+     {
+      "name": "GridOrigin",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       2
+      ]
+     },
+     {
+      "name": "OptionsB",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "OptionsC",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "OptionsD",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "output": "swap"
+  },
+  {
+   "vertex_shader": "minecraft:core/screenquad",
+   "fragment_shader": "luminos:post/fxaa",
+   "inputs": [
+    {
+     "sampler_name": "In",
+     "target": "swap"
+    }
+   ],
+   "uniforms": {
+    "LuminosFrame": [
+     {
+      "name": "InvProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "InvView",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "ShadowVP",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "SunDir",
+      "type": "vec4",
+      "value": [
+       0,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "ViewProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Extra",
+      "type": "vec4",
+      "value": [
+       0,
+       1,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "CamPos",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "PrevViewProj",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "PrevCamPos",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Options",
+      "type": "vec4",
+      "value": [
+       1.12,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Casc0",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc1",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc2",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "Casc3",
+      "type": "matrix4x4",
+      "value": [
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1,
+       0,
+       0,
+       0,
+       0,
+       1
+      ]
+     },
+     {
+      "name": "CascR",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "Held",
+      "type": "vec4",
+      "value": [
+       1,
+       0.82,
+       0.62,
+       0
+      ]
+     },
+     {
+      "name": "GridOrigin",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       2
+      ]
+     },
+     {
+      "name": "OptionsB",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "OptionsC",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     },
+     {
+      "name": "OptionsD",
+      "type": "vec4",
+      "value": [
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    ]
+   },
+   "output": "minecraft:main"
+  }
+ ]
+}

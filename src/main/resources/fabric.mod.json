@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "luminos",
+	"version": "${version}",
+	"name": "Luminos",
+	"description": "Shaderpack loader and renderer for Minecraft 26.3 on Vulkan. Ships the Luminosity shaderpack (alpha).",
+	"authors": ["xyph0"],
+	"icon": "assets/luminos/icon.png",
+	"license": "CC0-1.0",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"com.luminos.LuminosClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "luminos.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
