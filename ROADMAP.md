@@ -50,7 +50,7 @@ flowchart LR
 ## Compatibility
 
 - OpenGL backend.
-- Sodium and other rendering mods.
+- Mods that replace the terrain renderer.
 - Other Minecraft versions.
 
 ## Quality

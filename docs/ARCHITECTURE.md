@@ -24,8 +24,8 @@ Packs are mounted as the top resource pack (`ShaderpackSource`). `BundledPack` u
 - **Light through walls.** The held light and the coloured block light grid (2-block cells) do not respect walls.
 - **Parallax.** It moves the texture lookup, not the depth: bricks do not shadow each other and silhouettes stay flat. Packs whose height channel is
   flat (for example Simplista) get no parallax.
-- **Compatibility.** Tested only on Vulkan with the vanilla renderer and Fabric API (the Indigo renderer is patched to mark leaves). OpenGL, Sodium and
-  other rendering mods are untested.
+- **Compatibility.** Vulkan only (tested on an Apple M2 under macOS), with the vanilla terrain renderer and Fabric API (the Indigo renderer is patched to
+  mark leaves). The OpenGL backend and mods that replace the terrain renderer are not supported.
 - **Shadow distance.** The coloured shadow map exists for the two nearest cascades only.
 - **Pack detection.** Capabilities are found by searching quoted names in `main.json`.
 - **Developer switches.** A few JVM properties exist for measurements (`-Dluminos.dev.*`, `-Dluminos.nopom`, `-Dluminos.cascades`, `-Dluminos.autotest*`). They are

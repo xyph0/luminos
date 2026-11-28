@@ -5,8 +5,8 @@
 A shaderpack loader and renderer for **Minecraft 26.3 on Vulkan**, built as a Fabric mod. It ships with its own shaderpack, **Luminosity**, and lets
 authors write packs that target Luminos directly.
 
-> **Alpha.** Luminos is early software (version `0.1.0-alpha`). It is tested on Vulkan on an Apple M2 (macOS) only. The OpenGL path, Sodium and other
-> rendering mods have not been tested. Expect rough edges, and the pack format may still change.
+> **Alpha.** Luminos is early software (version `0.1.0-alpha`). It needs the **Vulkan** graphics backend and has been tested on an Apple M2 (macOS)
+> only. Expect rough edges, and the pack format may still change.
 
 ## Features
 
@@ -28,7 +28,7 @@ authors write packs that target Luminos directly.
    [Prism Launcher](https://prismlauncher.org/).
 2. Download **Fabric API** for 26.3 and `luminos-0.1.0-alpha.jar` (or build it yourself, see below).
 3. Put both jars into the `mods/` folder of your Minecraft instance.
-4. In the game options set the graphics backend to **Vulkan** (the OpenGL backend is untested).
+4. In the game options set the graphics backend to **Vulkan** (Luminos does not support the OpenGL backend).
 5. Start the game and open a world. On first start Luminos creates `shaderpacks/` and unpacks **Luminosity** into it. Luminosity is switched on
    automatically.
 6. Optional: a labPBR resource pack (for example *Simplista* or *Roundista*) makes reflections, relief and parallax much better. Enable it in the
@@ -65,7 +65,7 @@ flowchart LR
   A --> C["Pack format<br/>manifest and versions<br/>world and weather uniforms"]
   B --> D["Visual<br/>cloud shadows<br/>cloud reflections<br/>entity shadows"]
   C --> E["Author tools<br/>shader errors in chat<br/>hot reload<br/>options screen"]
-  C --> F["Compatibility<br/>OpenGL<br/>Sodium and other mods"]
+  C --> F["Compatibility<br/>OpenGL<br/>other renderer mods"]
   D --> G["1.0"]
   E --> G
   F --> G
