@@ -49,7 +49,10 @@ const vec3 SHADE = vec3(0.42, 0.47, 0.64);
 // behind them. A pixel whose main depth is nearer than the G-buffer depth is not terrain: treat the G-buffer as empty there.
 vec4 gbuf(vec2 uv) {
     float dm = texture(MainDepthSampler, uv).r, dg = texture(GBufferDepthSampler, uv).r;
-    return dm > dg * 1.002 + 1e-6 ? vec4(0.0) : texture(GBufferSampler, uv);
+    // Also not terrain: a pixel whose main depth is FARTHER than the terrain there. That is the first-person hand: vanilla clears the depth
+    // before drawing it, so right in front of a wall its depth can lie behind the wall's (it then took the wall's light colour).
+    bool handBehind = dm < dg * 0.998 && dm > 0.0 && dg > 0.0 && 0.05 / max(dm, 1e-6) < 1.5;   // shortcut: near-plane estimate, hand range only
+    return (dm > dg * 1.002 + 1e-6 || handBehind) ? vec4(0.0) : texture(GBufferSampler, uv);
 }
 
 vec3 worldAtD(vec2 uv, float d) {
@@ -247,7 +250,7 @@ vec4 cascadeTint(vec3 world, vec3 n, float ndl) {   // rgb colour, a = how much 
         if (ins >= 0.92) continue;
         float qs = 2048.0 / max(Extra.w, 2048.0);   // quadrant size in atlas uv: 0.5 in the 4096 atlas, 1 when a single 2048 map is enough
     vec2 suv = (s.xy * 0.5 + 0.5) * qs + vec2(float(i & 1), float(i >> 1)) * qs;
-        float tol = 0.75 / (4.0 * Extra.z);
+        float tol = 0.3 / (4.0 * Extra.z);                    // 0.3 block: a 1-block roof above the pixel must fail the same-surface test
         // Bilinear over one texel cell (a 2-texel kernel made the glass shadow a blurry smear), every tap gated by its own depth: a tap counts only where its texel's opaque surface is this pixel's surface (within ~0.75
         // block), softly, so the result does not flip per pixel at the edge of a texel.
         vec2 csz = vec2(textureSize(ShadowColorSampler, 0));
@@ -257,7 +260,7 @@ vec4 cascadeTint(vec3 world, vec3 n, float ndl) {   // rgb colour, a = how much 
         for (int j = 0; j < 2; j++) {
             for (int k = 0; k < 2; k++) {
                 vec2 uv = cb + vec2(float(k), float(j)) * cp;
-                float g = smoothstep(s.z - 2.0 * tol, s.z - tol, texture(ShadowSampler, uv).r);
+                float g = 1.0 - smoothstep(tol, 2.0 * tol, abs(texture(ShadowSampler, uv).r - s.z));   // both sides: under a roof the map holds the roof, so the roof's colour (redstone dust on it) must not reach the room
                 float w = (k == 0 ? 1.0 - cfr.x : cfr.x) * (j == 0 ? 1.0 - cfr.y : cfr.y) * g;
                 sumT += w * texture(ShadowColorSampler, uv); sumW += w;
             }

@@ -42,7 +42,10 @@ layout(location = 0) out vec4 fragColor;
 // behind them. A pixel whose main depth is nearer than the G-buffer depth is not terrain: treat the G-buffer as empty there.
 vec4 gbuf(vec2 uv) {
     float dm = texture(MainDepthSampler, uv).r, dg = texture(GBufferDepthSampler, uv).r;
-    return dm > dg * 1.002 + 1e-6 ? vec4(0.0) : texture(GBufferSampler, uv);
+    // Also not terrain: a pixel whose main depth is FARTHER than the terrain there. That is the first-person hand: vanilla clears the depth
+    // before drawing it, so right in front of a wall its depth can lie behind the wall's (it then took the wall's light colour).
+    bool handBehind = dm < dg * 0.998 && dm > 0.0 && dg > 0.0 && 0.05 / max(dm, 1e-6) < 1.5;   // shortcut: near-plane estimate, hand range only
+    return (dm > dg * 1.002 + 1e-6 || handBehind) ? vec4(0.0) : texture(GBufferSampler, uv);
 }
 
 vec3 worldAt(vec2 uv) {
