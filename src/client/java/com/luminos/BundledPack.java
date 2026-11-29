@@ -27,21 +27,33 @@ final class BundledPack {
 			String version = FabricLoader.getInstance().getModContainer("luminos").map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
 			Path target = ShaderpackSource.DIR.resolve(NAME);
 			Path marker = target.resolve(MARKER);
-			if (Files.exists(marker) && Files.readString(marker).trim().equals(version)) return;
 			URI uri = BundledPack.class.getResource(ROOT).toURI();
-			if (Files.exists(target)) deleteTree(target);
-			if (uri.getScheme().equals("jar")) {
-				try (FileSystem fs = FileSystems.newFileSystem(uri, Collections.emptyMap())) {
-					copyTree(fs.getPath(ROOT), target);
-				}
-			} else {
-				copyTree(Path.of(uri), target);   // development run: resources are plain directories
+			FileSystem fs = uri.getScheme().equals("jar") ? FileSystems.newFileSystem(uri, Collections.emptyMap()) : null;
+			try {
+				Path src = fs != null ? fs.getPath(ROOT) : Path.of(uri);   // development run: resources are plain directories
+				String stamp = version + " " + checksum(src);             // the content, not only the version: a rebuilt jar refreshes the copy
+				if (Files.exists(marker) && Files.readString(marker).trim().equals(stamp)) return;
+				if (Files.exists(target)) deleteTree(target);
+				copyTree(src, target);
+				Files.writeString(marker, stamp);
+			} finally {
+				if (fs != null) fs.close();
 			}
-			Files.writeString(marker, version);
 			com.mojang.logging.LogUtils.getLogger().info("Luminos: installed the bundled {} shaderpack ({})", NAME, version);
 		} catch (Exception e) {
 			com.mojang.logging.LogUtils.getLogger().error("Luminos: could not install the bundled shaderpack", e);
 		}
+	}
+
+	private static String checksum(Path root) throws IOException {
+		java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+		try (Stream<Path> s = Files.walk(root)) {
+			for (Path p : (Iterable<Path>) s.filter(Files::isRegularFile).sorted()::iterator) {
+				crc.update(root.relativize(p).toString().getBytes(java.nio.charset.StandardCharsets.UTF_8));
+				crc.update(Files.readAllBytes(p));
+			}
+		}
+		return Long.toHexString(crc.getValue());
 	}
 
 	private static void copyTree(Path from, Path to) throws IOException {

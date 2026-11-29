@@ -220,7 +220,7 @@ public class ShadowRenderer {
 		var snip = (com.mojang.renderpearl.api.pipeline.RenderPipeline.Snippet) f.get(null);
 		var mul = new com.mojang.renderpearl.api.pipeline.BlendFunction(
 			com.mojang.renderpearl.api.pipeline.BlendFactor.ZERO, com.mojang.renderpearl.api.pipeline.BlendFactor.SRC_COLOR,
-			com.mojang.renderpearl.api.pipeline.BlendFactor.ZERO, com.mojang.renderpearl.api.pipeline.BlendFactor.ONE);
+			com.mojang.renderpearl.api.pipeline.BlendFactor.ZERO, com.mojang.renderpearl.api.pipeline.BlendFactor.SRC_ALPHA);   // alpha = product of 'lets light through' (0 for opaque translucent-layer texels)
 		return com.mojang.renderpearl.api.pipeline.RenderPipeline.builder(snip)
 			.withLocation(Identifier.parse("luminos:" + loc))
 			.withVertexShader(Identifier.parse("luminos:core/shadow_translucent"))

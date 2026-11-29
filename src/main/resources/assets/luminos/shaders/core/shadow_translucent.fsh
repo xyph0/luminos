@@ -24,5 +24,8 @@ void main() {
     vec4 color = sampleNearest(Sampler0, texCoord0, 1.0f / TextureSize) * vertexColor;
     if (color.a < 0.1) discard;
     // Glass texels are mostly transparent with a coloured pane; water is a grey texture tinted by the biome colour.
-    fragColor = vec4(mix(vec3(1.0), color.rgb, color.a), 1.0);
+    // Fully opaque texels (redstone dust and other blocks forced into the translucent layer; glass, ice and water stay below ~0.8)
+    // block the light: they write 0 into alpha, which the blend multiplies in, and the pack treats alpha < 1 as shadow.
+    bool opaque = color.a > 0.9;
+    fragColor = vec4(opaque ? vec3(1.0) : mix(vec3(1.0), color.rgb, color.a), opaque ? 0.0 : 1.0);
 }

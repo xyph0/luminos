@@ -38,11 +38,11 @@ void main() {
     float sum = 0.0, wsum = 0.0;
     for (int j = -2; j <= 2; j++) {
         for (int i = -2; i <= 2; i++) {
-            vec2 uv = texCoord + vec2(float(i), float(j)) * px;
+            vec2 uv = texCoord + vec2(float(i), float(j)) * px * 2.0;   // stride 2: the 14-sample pattern left a crawling speckle with a 5x5 kernel
             float dn = texture(MainDepthSampler, uv).r;
-            float w = abs(dn / d0 - 1.0) < 0.015 ? 1.0 : 0.0;
+            float w = (abs(dn / d0 - 1.0) < 0.015 ? 1.0 : 0.0) * (3.0 - abs(float(i)) * 0.4 - abs(float(j)) * 0.4);
             sum += w * texture(AoSampler, uv).r; wsum += w;
         }
     }
-    fragColor = vec4(vec3(sum / max(wsum, 1.0)), 1.0);
+    fragColor = vec4(vec3(wsum > 0.0 ? sum / wsum : 1.0), 1.0);
 }

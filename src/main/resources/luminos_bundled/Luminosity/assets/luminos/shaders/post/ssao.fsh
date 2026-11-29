@@ -89,14 +89,16 @@ float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00
 void main() {
     float d = texture(MainDepthSampler, texCoord).r;
     if (d <= 0.0 || OptionsB.y <= 0.0) { fragColor = vec4(1.0); return; }
+    float matId = gbuf(texCoord).a * 255.0;
+    if (matId > 3.5 || matId < 0.5) { fragColor = vec4(1.0); return; }   // glass, panes, entities, hand: no ambient occlusion (their depth is not the wall behind them)
     vec2 px = 1.0 / vec2(textureSize(MainDepthSampler, 0));
     vec3 world = worldAt(texCoord);
     float edge;
     vec3 n = geomNormal(texCoord, normalAt(texCoord, world, px, edge));
     float dist = length(world);
     float rad = clamp(0.4 + 0.015 * dist, 0.4, 0.9);                 // blocks
-    vec3 wq = floor((world + CamPos.xyz) * 24.0 + 0.5);
-    float rot = fract(sin(dot(wq, vec3(12.9898, 78.233, 37.719))) * 43758.5453) * 6.2831853;   // anchored to the surface: the pattern does not slide over it when the camera moves
+    vec2 cell = mod(floor(gl_FragCoord.xy), 4.0);
+    float rot = (cell.x * 4.0 + cell.y + 0.5) / 16.0 * 6.2831853 * 1.618;   // 4x4 pixel rotation pattern: the stride-2 5x5 blur covers its whole period, so it averages out (a surface-anchored hash left speckle)
     vec3 t = normalize(abs(n.y) < 0.9 ? cross(n, vec3(0.0, 1.0, 0.0)) : cross(n, vec3(1.0, 0.0, 0.0)));
     vec3 b = cross(n, t);
     float occ = 0.0;

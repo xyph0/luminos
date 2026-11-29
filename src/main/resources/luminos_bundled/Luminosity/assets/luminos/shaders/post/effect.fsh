@@ -235,7 +235,7 @@ vec3 relight(vec3 c, vec3 src, vec3 world, vec3 n, vec2 lm) {
 // Stained-glass colour of the light at this point, from the two nearest cascades (the colour atlas shares the depth atlas' layout).
 // Only when the pixel is the opaque surface of that texel (within ~0.75 block): next to silhouettes the lookup lands on a neighbour whose
 // floor lies far behind, and that texel's tint is not ours. Bilinear by hand: the target is sampled nearest.
-vec3 cascadeTint(vec3 world, vec3 n, float ndl) {
+vec4 cascadeTint(vec3 world, vec3 n, float ndl) {   // rgb colour, a = how much light the translucent layer lets through (0 = opaque blocker such as redstone dust)
     for (int i = 0; i < 2; i++) {
         float r = CascR[i];
         if (r <= 0.0) break;
@@ -253,20 +253,20 @@ vec3 cascadeTint(vec3 world, vec3 n, float ndl) {
         vec2 csz = vec2(textureSize(ShadowColorSampler, 0));
         vec2 cst = suv * csz - 0.5, cfr = fract(cst);
         vec2 cb = (floor(cst) + 0.5) / csz, cp = 1.0 / csz;
-        vec3 sumT = vec3(0.0); float sumW = 0.0;
+        vec4 sumT = vec4(0.0); float sumW = 0.0;
         for (int j = 0; j < 2; j++) {
             for (int k = 0; k < 2; k++) {
                 vec2 uv = cb + vec2(float(k), float(j)) * cp;
                 float g = smoothstep(s.z - 2.0 * tol, s.z - tol, texture(ShadowSampler, uv).r);
                 float w = (k == 0 ? 1.0 - cfr.x : cfr.x) * (j == 0 ? 1.0 - cfr.y : cfr.y) * g;
-                sumT += w * texture(ShadowColorSampler, uv).rgb; sumW += w;
+                sumT += w * texture(ShadowColorSampler, uv); sumW += w;
             }
         }
-        if (sumW < 0.02) return vec3(1.0);
-        vec3 t = mix(vec3(1.0), sumT / sumW, clamp(sumW, 0.0, 1.0));
-        return i == 1 ? mix(t, vec3(1.0), smoothstep(0.75, 0.92, ins)) : t;   // the second cascade is the last with colour: fade out at its edge
+        if (sumW < 0.02) return vec4(1.0);
+        vec4 t = mix(vec4(1.0), sumT / sumW, clamp(sumW, 0.0, 1.0));
+        return i == 1 ? mix(t, vec4(1.0), smoothstep(0.75, 0.92, ins)) : t;   // the second cascade is the last with colour: fade out at its edge
     }
-    return vec3(1.0);
+    return vec4(1.0);
 }
 
 // Returns the colour multiplier for sunlight: 1 lit, SHADE shadowed, stained-glass tints in between.
@@ -278,7 +278,9 @@ vec3 sunlightFactor(vec3 world, vec3 n, bool translucentSurface, float skyAmt, o
     float shadow = texture(ShadowFacSampler, texCoord).r;   // accumulated by shadowfac.fsh
     // Water, glass and ice surfaces already carry their own colour (blended into the frame) and the map holds those very
     // surfaces: tinting them again darkened the water twice and drew ghost outlines wherever the map had stone instead.
-    vec3 tint = translucentSurface ? vec3(1.0) : cascadeTint(world, n, ndl);
+    vec4 tintA = translucentSurface ? vec4(1.0) : cascadeTint(world, n, ndl);
+    vec3 tint = tintA.rgb;
+    shadow = max(shadow, 1.0 - tintA.a);                     // redstone dust and other opaque texels of the translucent layer cast a real shadow
     if (translucentSurface) shadow *= 0.35;                    // a hard cliff shadow on the water surface would darken the floor seen through it a second time
     shadow = max(shadow, (1.0 - facing) * 0.65);               // faces turned away from the sun are simply in shade
     shadowTerm = shadow;
@@ -318,11 +320,12 @@ void main() {
         if (dot(N, ng) < 0.6 || edge > 0.3) N = ng;           // normal maps only where the surface is clean: edge pixels get noisy tangent frames
         vec4 pbr = g.a > 0.002 ? texture(GBufferPbrSampler, texCoord) : vec4(0.0, 0.0, 1.0, 0.0);
 
+        bool hand = mat == 0 && length(world) < 1.6;          // first-person hand / held item: already lit by vanilla, not in the G-buffer or shadow map
         float shadowTerm;
         vec2 lm = mat > 0 ? texture(GBufferLightSampler, texCoord).rg : vec2(0.0, 1.0);
         vec3 lightF = sunlightFactor(world, ng, mat == 3 || mat == 4 || mat == 5, smoothstep(0.1, 0.7, lm.y) * (1.0 - clamp(lmCurve(lm.x) / (lmCurve(lm.x) + lmCurve(lm.y) * mix(0.25, 1.0, smoothstep(-0.12, 0.2, Extra.y)) + 1e-3), 0.0, 1.0)), shadowTerm);
         if (mat != 3 && mat != 4 && mat != 5 && waterlineBelow(world)) lightF = mix(vec3(1.0), SHADE, shadowTerm);   // no tint bleed up the shore
-        c *= lightF;
+        if (!hand) c *= lightF;
         if (mat > 0) c = relight(c, src, world, ng, lm);
         if (mat == 1 || mat == 2) {
             float dayA = smoothstep(-0.05, 0.3, Extra.y);
